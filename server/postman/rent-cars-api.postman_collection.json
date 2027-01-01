@@ -1,0 +1,215 @@
+{
+  "info": {
+    "name": "Rent Cars REST API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000"
+    }
+  ],
+  "item": [
+    {
+      "name": "GET Cars (List)",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/cars?page=1&limit=10" }
+    },
+    {
+      "name": "GET Cars Invalid Pagination (400)",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/cars?page=0&limit=10" }
+    },
+    {
+      "name": "GET Car By ID (200)",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/cars/1" }
+    },
+    {
+      "name": "GET Car Not Found (404)",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/cars/99999" }
+    },
+    {
+      "name": "POST Car (201)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": ["pm.test('Status code is 201', function () { pm.response.to.have.status(201); });"]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"vin\": \"VIN-CAR-9001\",\n  \"brand\": \"Mazda\",\n  \"model\": \"CX-5\",\n  \"daily_rate\": 82,\n  \"status\": \"available\"\n}"
+        },
+        "url": "{{baseUrl}}/api/cars"
+      }
+    },
+    {
+      "name": "POST Car Duplicate VIN (409)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": ["pm.test('Status code is 409', function () { pm.response.to.have.status(409); });"]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"vin\": \"VIN-CAR-0001\",\n  \"brand\": \"Toyota\",\n  \"model\": \"Camry\",\n  \"daily_rate\": 65,\n  \"status\": \"available\"\n}"
+        },
+        "url": "{{baseUrl}}/api/cars"
+      }
+    },
+    {
+      "name": "POST Car Missing Field (400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": ["pm.test('Status code is 400', function () { pm.response.to.have.status(400); });"]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"vin\": \"VIN-CAR-9002\",\n  \"brand\": \"Honda\"\n}"
+        },
+        "url": "{{baseUrl}}/api/cars"
+      }
+    },
+    {
+      "name": "PATCH Car (200)",
+      "request": {
+        "method": "PATCH",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"status\": \"rented\"\n}" },
+        "url": "{{baseUrl}}/api/cars/1"
+      }
+    },
+    {
+      "name": "PATCH Car Not Found (404)",
+      "request": {
+        "method": "PATCH",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"status\": \"rented\"\n}" },
+        "url": "{{baseUrl}}/api/cars/99999"
+      }
+    },
+    {
+      "name": "DELETE Car (204)",
+      "request": { "method": "DELETE", "url": "{{baseUrl}}/api/cars/4" }
+    },
+    {
+      "name": "DELETE Car Not Found (404)",
+      "request": { "method": "DELETE", "url": "{{baseUrl}}/api/cars/99999" }
+    },
+    {
+      "name": "GET Car Bookings Joined (200)",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/cars/1/bookings" }
+    },
+    {
+      "name": "GET Car Bookings Not Found (404)",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/cars/99999/bookings" }
+    },
+    {
+      "name": "GET Bookings (List)",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/bookings?page=1&limit=10" }
+    },
+    {
+      "name": "GET Bookings Invalid Pagination (400)",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/bookings?page=-1&limit=10" }
+    },
+    {
+      "name": "GET Booking By ID (200)",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/bookings/1" }
+    },
+    {
+      "name": "GET Booking Not Found (404)",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/bookings/99999" }
+    },
+    {
+      "name": "POST Booking (201)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": ["pm.test('Status code is 201', function () { pm.response.to.have.status(201); });"]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"car_id\": 2,\n  \"customer_name\": \"Timur Akhmet\",\n  \"customer_email\": \"timur@example.com\",\n  \"rental_days\": 2,\n  \"total_price\": 96\n}"
+        },
+        "url": "{{baseUrl}}/api/bookings"
+      }
+    },
+    {
+      "name": "POST Booking Unknown Car FK (400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": ["pm.test('Status code is 400', function () { pm.response.to.have.status(400); });"]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"car_id\": 99999,\n  \"customer_name\": \"Timur Akhmet\",\n  \"customer_email\": \"timur@example.com\",\n  \"rental_days\": 2,\n  \"total_price\": 96\n}"
+        },
+        "url": "{{baseUrl}}/api/bookings"
+      }
+    },
+    {
+      "name": "PATCH Booking (200)",
+      "request": {
+        "method": "PATCH",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"rental_days\": 4,\n  \"total_price\": 192\n}" },
+        "url": "{{baseUrl}}/api/bookings/1"
+      }
+    },
+    {
+      "name": "PATCH Booking Not Found (404)",
+      "request": {
+        "method": "PATCH",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"rental_days\": 4\n}" },
+        "url": "{{baseUrl}}/api/bookings/99999"
+      }
+    },
+    {
+      "name": "DELETE Booking (204)",
+      "request": { "method": "DELETE", "url": "{{baseUrl}}/api/bookings/2" }
+    },
+    {
+      "name": "DELETE Booking Not Found (404)",
+      "request": { "method": "DELETE", "url": "{{baseUrl}}/api/bookings/99999" }
+    },
+    {
+      "name": "GET USD Rates (200)",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/rates/usd" }
+    }
+  ]
+}
